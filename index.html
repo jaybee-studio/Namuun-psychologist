@@ -176,8 +176,22 @@ main,footer{position:relative;z-index:1}
 .about h2,.sub{font-family:var(--font-h);font-weight:700}
 .about h2{font-size:clamp(38px,4.2vw,52px)}
 @media (min-width:700px) and (max-width:1000px){body{zoom:1.2}}
+
+.foot{align-items:center;gap:20px}
+.foot .logo{width:min(100%,330px);height:auto;margin-inline:auto}
+.contact{justify-self:start}
+.contact h3{font-size:15px;font-weight:800;margin-bottom:14px}
+.contact ul{gap:12px}
+.contact li{display:flex;align-items:center;gap:10px}
+.contact .ci{flex:none;width:22px;height:22px;color:var(--cream)}
+.contact a{font-size:14.5px}
+.contact a.plain{text-decoration:none}
+.legal{border:0;margin-top:26px;padding-top:22px;position:relative}
+.legal::before{content:"";position:absolute;top:0;left:6%;right:6%;height:1px;background:linear-gradient(90deg,transparent,rgba(239,232,218,.7),transparent)}
+.legal small{font-size:11.5px;opacity:.9}
+footer{padding-block:44px 22px}
 footer{overflow:hidden}
-footer::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;background:url(photo/footer-l.svg) left bottom/300px auto no-repeat,url(photo/footer-r.svg) right bottom/300px auto no-repeat}
+footer::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;background:url(photo/footer-l.svg) left bottom/340px auto no-repeat,url(photo/footer-r.svg) right bottom/340px auto no-repeat}
 footer>.wrap{position:relative}
 @media (max-width:700px){footer::before{background-size:170px auto;opacity:.5}}
 @media (max-width:980px){.blob::before{inset:-3%}}
@@ -218,8 +232,8 @@ footer>.wrap{position:relative}
    <a href="#about-me">Танилцуулга</a><a href="#programs">Хөтөлбөр</a><a href="#trainings">Сургалтууд</a><a href="#news">Мэдээ, зөвлөгөө</a><a href="#book" data-book>Цаг авах</a>
   </nav>
   <div class="soc">
-   <span aria-label="Facebook" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><path d="M13.2 21v-7.5h2.6l.4-3h-3V8.8c0-.9.3-1.5 1.5-1.5h1.6V4.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.1H7.6v3h2.6V21"/></svg></span>
-   <span aria-label="Instagram" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg></span>
+   <a href="https://www.facebook.com/profile.php?id=100064110544169" target="_blank" rel="noopener" aria-label="Facebook" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><path d="M13.2 21v-7.5h2.6l.4-3h-3V8.8c0-.9.3-1.5 1.5-1.5h1.6V4.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.1H7.6v3h2.6V21"/></svg></a>
+   <a href="https://www.instagram.com/namu_annn/" target="_blank" rel="noopener" aria-label="Instagram" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg></a>
   </div>
   <button class="menu" id="menuBtn" aria-label="Цэс нээх" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  </div>
@@ -327,20 +341,18 @@ footer>.wrap{position:relative}
 <footer id="contact">
  <div class="wrap">
   <div class="foot">
-   <img class="logo" alt="Намуухан" src="photo/logo-white.png" width="380" height="90">
+   <img class="logo" alt="Намуухан — сэтгэл зүйн зөвлөгөө заслын төв" src="photo/logo-footer.svg" width="340" height="258">
    <div class="contact">
     <h3>Холбоо барих</h3>
     <ul>
-     <li><a href="tel:+97680803125" style="text-decoration:none">☎ +976 8080 3125</a><button class="copy" data-copy="+976 8080 3125">Хуулах</button></li>
-     <li><span>Facebook: Сэтгэл зүйч Б.Намуун</span></li>
-     <li><span>Instagram: Namu_ann</span></li>
-     <li><span>Ажлын цаг: Даваа–Баасан</span></li>
-     <li><a href="mailto:namuun.psychologist@gmail.com" style="text-decoration:none">✉ namuun.psychologist@gmail.com</a><button class="copy" data-copy="namuun.psychologist@gmail.com">Хуулах</button></li>
+     <li><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M8.4 6.8c.4-.3 1-.2 1.2.3l.8 1.8c.2.4.1.8-.2 1.1l-.6.5c.6 1.2 1.6 2.3 2.9 3l.6-.6c.3-.3.7-.4 1.1-.2l1.8.8c.5.2.6.8.3 1.2-.6.9-1.5 1.3-2.5 1.1-3.3-.7-6-3.4-6.7-6.7-.2-1 .2-1.9 1.3-2.3z" fill="#6b6e56"/></svg><a class="plain" href="tel:+97680803125">+976 8080 3125</a></li>
+     <li><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M13.3 20v-6.5h2.2l.4-2.6h-2.6V9.3c0-.8.3-1.3 1.4-1.3h1.3V5.7c-.2 0-1-.1-2-.1-2 0-3.3 1.2-3.3 3.4v1.9H8.5v2.6h2.2V20z" fill="#6b6e56"/></svg><a href="https://www.facebook.com/profile.php?id=100064110544169" target="_blank" rel="noopener">Сэтгэл зүйч Б.Намуун</a></li>
+     <li><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="currentColor"/><rect x="6" y="6" width="12" height="12" rx="3.8" fill="none" stroke="#6b6e56" stroke-width="1.8"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#6b6e56" stroke-width="1.8"/><circle cx="15.7" cy="8.3" r="1" fill="#6b6e56"/></svg><a href="https://www.instagram.com/namu_annn/" target="_blank" rel="noopener">Namu_ann</a></li>
+     <li><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="currentColor"/><rect x="5.5" y="7.5" width="13" height="9" rx="1.6" fill="none" stroke="#6b6e56" stroke-width="1.6"/><path d="M6 8.6l6 4.6 6-4.6" fill="none" stroke="#6b6e56" stroke-width="1.6" stroke-linejoin="round"/></svg><a class="plain" href="mailto:namuun.psychologist@gmail.com">namuun.psychologist@gmail.com</a></li>
     </ul>
-    <p style="margin:22px 0 0"><button class="go" style="background:var(--cream);color:var(--olive-d)" data-book id="book">Цаг авах</button></p>
    </div>
   </div>
-  <div class="legal">Итгэл сургалтын төв<br>Веб сайтын: Jay_Bee</div>
+  <div class="legal">Итгэл сургалтын төв<br><small>Веб сайтыг: JayBee Studio</small></div>
  </div>
 </footer>
 
