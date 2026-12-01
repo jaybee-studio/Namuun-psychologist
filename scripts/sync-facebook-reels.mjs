@@ -22,7 +22,7 @@ if (!response.ok) {
 }
 
 const posts = (body.data || [])
-  .filter(post => post.permalink_url && /\\/reel\\//i.test(new URL(post.permalink_url).pathname) && (post.attachments?.data || []).some(a => a.media_type === "video"))
+  .filter(post => post.permalink_url && /\/reel\//i.test(new URL(post.permalink_url).pathname) && (post.attachments?.data || []).some(a => a.media_type === "video"))
   .map(post => {
     const media = (post.attachments?.data || []).find(a => a.media_type === "video")?.media;
     return {
