@@ -437,11 +437,32 @@ const esc=x=>String(x).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let catF=-1;
 function renderNews(){
   $("#filters").innerHTML=["Бүгд",...CATS].map((c,i)=>`<button class="fchip${catF===i-1?" on":""}" data-c="${i-1}">${c}</button>`).join("");
-  $("#rail").innerHTML=NEWS.map((n,i)=>({n,i})).filter(o=>catF<0||o.n.cat===catF).map(({n,i})=>`<article class="paper vid"><a class="thumb" href="https://youtu.be/${n.id}${n.si?"?si="+n.si:""}" target="_blank" rel="noopener" aria-label="YouTube дээр үзэх: ${esc(n.t)}">${thumb(CCOL[n.cat],i)}<img src="https://i.ytimg.com/vi/${n.id}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></span></a><span class="ep">${esc(n.lab)}</span><h3>${esc(n.t)}</h3><p class="topic">${esc(n.topic)}</p><p>${esc(n.d)}</p><span class="cat">${CATS[n.cat]}</span></article>`).join("");
+  $("#rail").innerHTML=NEWS.map((n,i)=>({n,i})).filter(o=>catF<0||o.n.cat===catF).map(({n,i})=>`<article class="paper vid"><a class="thumb" href="${esc(n.url||("https://youtu.be/"+n.id+(n.si?"?si="+n.si:"")))}" target="_blank" rel="noopener" aria-label="Видео үзэх: ${esc(n.t)}">${thumb(CCOL[n.cat],i)}<img src="${esc(n.thumbnail||("https://i.ytimg.com/vi/"+n.id+"/hqdefault.jpg"))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></span></a><span class="ep">${esc(n.lab)}</span><h3>${esc(n.t)}</h3><p class="topic">${esc(n.topic)}</p><p>${esc(n.d)}</p><span class="cat">${CATS[n.cat]}</span></article>`).join("");
   $("#rail").scrollTo({left:0});
 }
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){catF=+b.dataset.c;renderNews()}});
 renderNews();
+// Facebook Reels feed: generated securely by the scheduled GitHub Action.
+// The access token is never exposed to this public page.
+async function loadFacebookReels(){
+  try{
+    const response=await fetch("./reels.json?updated="+Date.now(),{cache:"no-store"});
+    if(!response.ok)return;
+    const payload=await response.json();
+    const items=Array.isArray(payload)?payload:(payload.reels||[]);
+    const mapped=items.map(item=>({
+      id:"",si:"",lab:"FACEBOOK REEL",
+      t:item.title||"Сэтгэл зүйн зөвлөгөө",
+      topic:"Facebook Reel · "+(item.created_at?new Date(item.created_at).toLocaleDateString("mn-MN"):""),
+      d:item.description||"Сэтгэл зүйн зөвлөгөө, мэдээлэл.",
+      cat:3,url:item.url,thumbnail:item.thumbnail||""
+    })).filter(item=>item.url);
+    const known=new Set(NEWS.map(item=>item.url).filter(Boolean));
+    const fresh=mapped.filter(item=>!known.has(item.url));
+    if(fresh.length){NEWS.unshift(...fresh);renderNews();}
+  }catch(error){console.warn("Facebook Reels feed is not available yet.",error);}
+}
+loadFacebookReels();
 const step=()=>$("#rail").firstElementChild.getBoundingClientRect().width+34;
 $("#prev").onclick=()=>$("#rail").scrollBy({left:-step(),behavior:"smooth"});$("#next").onclick=()=>$("#rail").scrollBy({left:step(),behavior:"smooth"});
 // slider
