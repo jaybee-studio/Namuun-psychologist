@@ -1,0 +1,37 @@
+name: Sync Facebook Reels
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync Page videos and Reels
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_GRAPH_VERSION: v27.0
+        run: |
+          if [ -z "$FB_PAGE_ID" ] || [ -z "$FB_PAGE_ACCESS_TOKEN" ]; then
+            echo "Facebook connection is not configured yet. Add FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN repository secrets after Page authorization."
+            exit 0
+          fi
+          node scripts/sync-facebook-reels.mjs
+      - name: Commit updated feed
+        run: |
+          if git diff --quiet -- reels.json; then
+            echo "No Reel changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reels.json
+          git commit -m "chore: sync Facebook Reels"
+          git push
