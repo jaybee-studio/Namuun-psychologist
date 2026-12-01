@@ -57,9 +57,14 @@ nav a:hover,nav a.on{border-color:var(--olive);color:var(--olive-d)}
 .blob svg.ph{width:100%;height:100%;display:block}
 .blob .ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line);stroke-width:1.2}
 .ph-note{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:11px;background:rgba(255,255,255,.82);padding:3px 10px;border-radius:99px;color:var(--muted);white-space:nowrap}
-.dots{display:flex;justify-content:center;gap:10px;margin-top:20px}
-.dots button{width:14px;height:14px;border-radius:50%;border:0;background:#d8d4c6;padding:0}
-.dots button.on{background:var(--olive);width:34px;border-radius:99px}
+.dots{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:20px}
+.dots .dot{position:relative;overflow:hidden;width:14px;height:14px;border-radius:50%;border:0;background:#d8d4c6;padding:0}
+.dots .dot.on{width:46px;border-radius:99px;background:#d2cdb6}
+.dots .dot.on::after{content:"";position:absolute;inset:0;background:var(--olive);transform-origin:left;animation:dotfill 5s linear forwards}
+.dots.paused .dot.on::after{animation-play-state:paused}
+@keyframes dotfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.dots .pp{margin-left:8px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);display:grid;place-items:center;padding:0}
+.dots .pp:hover{background:var(--olive);color:#fff;border-color:var(--olive)}
 
 /* sections */
 section{padding-block:56px}
@@ -440,11 +445,16 @@ renderNews();
 const step=()=>$("#rail").firstElementChild.getBoundingClientRect().width+34;
 $("#prev").onclick=()=>$("#rail").scrollBy({left:-step(),behavior:"smooth"});$("#next").onclick=()=>$("#rail").scrollBy({left:step(),behavior:"smooth"});
 // slider
-const sl=$$(".slide"),dots=$("#dots");let cur=0,timer;
-sl.forEach((_,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Слайд "+(i+1));b.onclick=()=>{go(i);auto()};dots.appendChild(b)});
-function go(i){cur=i;sl.forEach((s,k)=>{s.classList.toggle("on",k===i);s.inert=k!==i});[...dots.children].forEach((d,k)=>d.classList.toggle("on",k===i))}
-function auto(){clearInterval(timer);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setInterval(()=>go((cur+1)%sl.length),7000)}
-go(0);auto();$("#slides").addEventListener("pointerenter",()=>clearInterval(timer));$("#slides").addEventListener("pointerleave",auto);
+const sl=$$(".slide"),dots=$("#dots"),MS=5000;let cur=0,timer,paused=false;
+sl.forEach((_,i)=>{const b=document.createElement("button");b.className="dot";b.setAttribute("aria-label","Слайд "+(i+1));b.onclick=()=>{go(i);auto()};dots.appendChild(b)});
+const PAUSE='<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1.5" width="2.8" height="9" rx=".8"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".8"/></svg>',PLAY='<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5l7 4.5-7 4.5z"/></svg>';
+const pp=document.createElement("button");pp.className="pp";pp.setAttribute("aria-label","Слайдыг зогсоох");pp.innerHTML=PAUSE;dots.appendChild(pp);
+function go(i){cur=i;sl.forEach((s,k)=>{s.classList.toggle("on",k===i);s.inert=k!==i});dots.querySelectorAll(".dot").forEach((d,k)=>{d.classList.remove("on");if(k===i){void d.offsetWidth;d.classList.add("on")}})}
+function auto(){clearInterval(timer);dots.classList.toggle("paused",paused);if(!paused)timer=setInterval(()=>go((cur+1)%sl.length),MS)}
+pp.onclick=()=>{paused=!paused;pp.innerHTML=paused?PLAY:PAUSE;pp.setAttribute("aria-label",paused?"Слайдыг үргэлжлүүлэх":"Слайдыг зогсоох");if(paused){clearInterval(timer);dots.classList.add("paused")}else{go(cur);auto()}};
+go(0);auto();
+$("#slides").addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){clearInterval(timer);dots.classList.add("paused")}});
+$("#slides").addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!paused){go(cur);auto()}});
 // header, nav
 const hd=$("header");addEventListener("scroll",()=>hd.classList.toggle("scrolled",scrollY>8),{passive:true});
 $("#menuBtn").onclick=e=>{const o=$("#nav").classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
