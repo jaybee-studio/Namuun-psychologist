@@ -176,6 +176,10 @@ main,footer{position:relative;z-index:1}
 .about h2,.sub{font-family:var(--font-h);font-weight:700}
 .about h2{font-size:clamp(38px,4.2vw,52px)}
 @media (min-width:700px) and (max-width:1000px){body{zoom:1.2}}
+footer{overflow:hidden}
+footer::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;background:url(photo/footer-l.svg) left bottom/300px auto no-repeat,url(photo/footer-r.svg) right bottom/300px auto no-repeat}
+footer>.wrap{position:relative}
+@media (max-width:700px){footer::before{background-size:170px auto;opacity:.5}}
 @media (max-width:980px){.blob::before{inset:-3%}}
 @media (max-width:700px){.deco{background-size:150px auto;opacity:.75}}
 @media (max-width:980px){
