@@ -1,7 +1,7 @@
 // Sync recent video/Reel posts from a Facebook Page into the static site's reels.json.
 // Required environment variables: FB_PAGE_ID, FB_PAGE_ACCESS_TOKEN.
 // The token is provided only by GitHub Actions Secrets; never commit it.
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 
 const pageId = process.env.FB_PAGE_ID;
 const token = process.env.FB_PAGE_ACCESS_TOKEN;
@@ -22,7 +22,7 @@ if (!response.ok) {
 }
 
 const posts = (body.data || [])
-  .filter(post => post.permalink_url && (post.attachments?.data || []).some(a => a.media_type === "video"))
+  .filter(post => post.permalink_url && /\\/reel\\//i.test(new URL(post.permalink_url).pathname) && (post.attachments?.data || []).some(a => a.media_type === "video"))
   .map(post => {
     const media = (post.attachments?.data || []).find(a => a.media_type === "video")?.media;
     return {
