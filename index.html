@@ -227,14 +227,16 @@ footer>.wrap{position:relative}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 
-</head>
+<style id="namu2-style">
+#wellness .paper{cursor:pointer;min-height:170px}#wellness .paper h3{margin:8px 0}#wellness .well-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}#wellness .well-icon{font-size:28px;color:var(--olive-d)}.n2-options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.n2-options button{min-height:44px}.n2-orb{width:114px;height:114px;margin:38px auto;border-radius:50%;display:grid;place-items:center;background:var(--chip);transition:transform 4s ease-in-out;text-align:center}.n2-output{margin:12px 0;color:var(--olive-d)}#namuFloat{position:fixed;right:20px;bottom:20px;z-index:65;border:0;border-radius:99px;background:var(--olive);color:white;padding:14px 20px;box-shadow:0 6px 24px #575a4540;font-weight:700}#namuMobile{display:none}.n2-chat{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.n2-link{color:var(--olive-d)}@media(max-width:980px){body{zoom:1}#wellness .well-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){#wellness .well-grid{gap:18px}#wellness .paper{padding:16px 10px;min-height:150px}#namuMobile{position:fixed;display:flex;justify-content:space-around;align-items:center;inset:auto 0 0;z-index:64;background:var(--bg);border-top:1px solid var(--chip);padding:8px 4px max(8px,env(safe-area-inset-bottom))}#namuMobile a,#namuMobile button{font-size:12px;font-weight:700;color:var(--olive-d);background:none;border:0;text-decoration:none;padding:10px 5px}#namuFloat{bottom:76px;right:12px}footer{padding-bottom:90px}.contact a{overflow-wrap:anywhere}.dlg{padding:24px 18px}}@media(prefers-reduced-motion:reduce){.n2-orb{transition:none!important}}
+</style></head>
 <body>
 <div class="deco" aria-hidden="true"></div>
 <header id="top">
  <div class="wrap bar">
   <a href="#top" aria-label="Намуухан — нүүр"><img class="logo" alt="Намуухан сэтгэл зүйн зөвлөгөө заслын төв" src="photo/logo.png" width="252" height="60"></a>
   <nav id="nav" aria-label="Үндсэн цэс">
-   <a href="#about-me">Танилцуулга</a><a href="#programs">Хөтөлбөр</a><a href="#trainings">Сургалтууд</a><a href="#news">Мэдээ, зөвлөгөө</a><a href="#book" data-book>Цаг авах</a>
+   <a href="#about-me">Танилцуулга</a><a href="#programs">Хөтөлбөр</a><a href="#trainings">Сургалтууд</a><a href="#wellness">Өөртөө</a><a href="#news">Мэдээ, зөвлөгөө</a><a href="#book" data-book>Цаг авах</a>
   </nav>
   <div class="soc">
    <a href="https://www.facebook.com/profile.php?id=100064110544169" target="_blank" rel="noopener" aria-label="Facebook" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><path d="M13.2 21v-7.5h2.6l.4-3h-3V8.8c0-.9.3-1.5 1.5-1.5h1.6V4.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.1H7.6v3h2.6V21"/></svg></a>
@@ -333,7 +335,8 @@ footer>.wrap{position:relative}
   </div>
  </section>
 
- <section id="news">
+ <section id="wellness"><h2 class="title">Өөртөө зориулах орон зай</h2><p style="text-align:center;margin:-22px 0 32px">Өдөр бүр өөртөө багахан хугацааг зориулаарай.</p><div class="well-grid"><button class="paper" data-well="mood"><span class="well-icon">♡</span><h3>Өнөөдөр танд ямар байна вэ?</h3><span class="note">Мэдрэмжээ анзаарах</span></button><button class="paper" data-well="breath"><span class="well-icon">≋</span><h3>Амьсгалын дасгал</h3><span class="note">Өөртөө зориулах 60 секунд</span></button><button class="paper" data-well="check"><span class="well-icon">✓</span><h3>Өөрийгөө ажиглах</h3><span class="note">Оношилгооны бус асуулга</span></button><button class="paper" data-well="space"><span class="well-icon">✿</span><h3>Миний орон зай</h3><span class="note">Хувийн тэмдэглэл</span></button></div></section>
+<section id="news">
   <h2 class="title">Мэдээ, зөвлөгөө</h2>
   <div class="news">
    <div class="filters" id="filters" role="group" aria-label="Сэдвээр шүүх"></div>
@@ -406,8 +409,9 @@ function booking(pre){
   <label for="f-svc">Үйлчилгээ<select id="f-svc">${SERVICES.map(s=>`<option ${s===pre?"selected":""}>${s}</option>`).join("")}</select></label>
   <div class="row2"><label for="f-date">Огноо<input id="f-date" type="date" min="${today}"><span class="err" id="e-date"></span></label>
   <label for="f-time">Цаг<select id="f-time">${["10:00","11:00","12:00","14:00","15:00","16:00","17:00"].map(t=>`<option>${t}</option>`).join("")}</select></label></div>
-  <label for="f-note">Нэмэлт тайлбар (заавал биш)<textarea id="f-note" rows="3"></textarea></label>
+  <label>Хэлбэр<select id="f-mode"><option>Биечлэн</option><option>Онлайн</option></select></label><button type="button" class="fchip" id="n2demo">Демо захиалга турших (мэдээлэл илгээхгүй)</button><label for="f-note">Нэмэлт тайлбар (заавал биш)<textarea id="f-note" rows="3"></textarea></label>
   <button class="go" type="submit">Хүсэлт илгээх</button><p class="note" style="margin:0">Хүсэлт имэйлээр илгээгдэнэ. Эсвэл +976 8080 3125 дугаараар залгаарай.</p></form>`);
+  $("#n2demo").onclick=()=>{const d=$("#f-date").value;if(!d){$("#e-date").textContent="Огноо сонгоно уу.";return}$("#e-date").textContent="Демо: "+d+" · "+$("#f-time").value+" · "+$("#f-mode").value+" — бодит захиалга үүсээгүй."};
   $("#bf").addEventListener("submit",e=>{
     e.preventDefault();let bad=false;const set=(id,m)=>{$("#e-"+id).textContent=m;if(m)bad=true};
     set("name",$("#f-name").value.trim()?"":"Нэрээ бичнэ үү.");
@@ -416,7 +420,7 @@ function booking(pre){
     if(bad)return;
     const v=id=>$("#f-"+id).value;
     const subj=encodeURIComponent("Цаг авах хүсэлт: "+v("svc"));
-    const body=encodeURIComponent("Нэр: "+v("name")+"\nУтас: "+v("tel")+"\nҮйлчилгээ: "+v("svc")+"\nХүссэн огноо: "+v("date")+" "+v("time")+(v("note").trim()?"\nТайлбар: "+v("note").trim():""));
+    const body=encodeURIComponent("Нэр: "+v("name")+"\nУтас: "+v("tel")+"\nҮйлчилгээ: "+v("svc")+"\nХүссэн огноо: "+v("date")+" "+v("time")+"\nХэлбэр: "+v("mode")+(v("note").trim()?"\nТайлбар: "+v("note").trim():""));
     const href="mailto:namuun.psychologist@gmail.com?subject="+subj+"&body="+body;
     dc.innerHTML=`<div class="ok"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="48" height="36" rx="6"/><path d="M10 18l22 17 22-17"/></svg><h3 id="dt" tabindex="-1" style="padding:0">Хүсэлтээ имэйлээр илгээнэ</h3><p>Доорх товчийг дарахад таны имэйл програм бэлэн болсон захиатай нээгдэнэ. Захиаг илгээснээр хүсэлт Намуунд очино.</p><p><a class="go" style="display:inline-block;text-decoration:none" href="${href}">Имэйл нээх</a></p><p class="note">Имэйл програм нээгдэхгүй бол <a href="tel:+97680803125">+976 8080 3125</a> дугаараар залгаарай.</p><button class="go" id="okc" style="background:none;color:var(--olive-d);border:1.5px solid var(--olive)">Хаах</button></div>`;
     $("#okc").onclick=hide;$("#okc").focus();
@@ -480,7 +484,21 @@ $("#menuBtn").onclick=e=>{const o=$("#nav").classList.toggle("open");e.currentTa
 $$("#nav a:not([data-book])").forEach(a=>a.addEventListener("click",()=>$("#nav").classList.remove("open")));
 const links=$$("#nav a:not([data-book])");
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
-["about-me","programs","trainings","news"].forEach(id=>io.observe(document.getElementById(id)));
+["about-me","programs","trainings","wellness","news"].forEach(id=>io.observe(document.getElementById(id)));
 </script>
-</body>
+<button id="namuFloat" aria-label="NAMU чат нээх">♡ NAMU</button><div id="namuMobile" aria-label="Түргэн цэс"><a href="#top">Нүүр</a><a href="#programs">Үйлчилгээ</a><a href="#wellness">Өөртөө</a><button data-book>Цаг авах</button></div><script id="namu2-script">
+(()=>{const moods=['Гунигтай','Түгшүүртэй','Хэвийн','Тайван','Баяртай'],tips=['Өөртөө зөөлөн хандаарай.','Тав тухтай орчинд амарч үзээрэй.','Мэдрэмжээ шүүмжлэлгүй ажиглаарай.','Өөрт тустай дадлаа үргэлжлүүлээрэй.','Энэ мөчөө анзаараарай.'];let interval;
+const stop=()=>{clearInterval(interval);interval=null};new MutationObserver(()=>{if(ov.hidden||!document.getElementById('n2orb'))stop()}).observe(ov,{attributes:true,childList:true,subtree:true});
+function modal(t,b){stop();show('<h3 id="dt" tabindex="-1">'+t+'</h3>'+b)}
+function read(){try{return JSON.parse(localStorage.getItem('namuun-well-v2')||'[]').filter(x=>Number.isInteger(x.m)&&x.m>=0&&x.m<5)}catch{return []}}
+function save(a){try{localStorage.setItem('namuun-well-v2',JSON.stringify(a));return true}catch{return false}}
+function wellness(k){if(k==='mood'){modal('Өнөөдөр танд ямар байна вэ?','<p>Мэдрэмжээ өөрийнхөөрөө анзаараарай.</p><div class="n2-options">'+moods.map((m,i)=>'<button class="fchip" data-m="'+i+'">'+m+'</button>').join('')+'</div><p id="mout" aria-live="polite"></p><p class="note">Хадгалахыг сонговол зөвхөн энэ төхөөрөмжид үлдэнэ. Хуваалцдаг төхөөрөмж дээр хадгалахгүй байхыг зөвлөе.</p><button class="go" id="msave" disabled>Төхөөрөмжид хадгалах</button>');let m=-1;dc.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=+b.dataset.m;dc.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));$('#mout').textContent=tips[m];$('#msave').disabled=false});$('#msave').onclick=()=>{$('#mout').textContent=save([{m,d:new Date().toLocaleDateString('mn-MN')},...read()].slice(0,30))?'Хадгаллаа.':'Хадгалах боломжгүй байна.'}}
+else if(k==='breath'){modal('Амьсгалын дасгал','<p>Тав тухтай хэмнэлээр амьсгалаарай. Тавгүй бол зогсооно уу.</p><div id="n2orb" class="n2-orb">Бэлэн</div><p id="n2clock" style="text-align:center">60 секунд</p><button id="n2start" class="go">Эхлэх</button>');$('#n2start').onclick=()=>{if(interval){stop();$('#n2orb').textContent='Зогссон';$('#n2orb').style.transform='scale(1)';$('#n2start').textContent='Дахин эхлэх';return}let t=0;const tick=()=>{let p=t%10;$('#n2clock').textContent=(60-t)+' секунд';if(t>=60){stop();$('#n2orb').textContent='Дууслаа';$('#n2start').textContent='Дахин эхлэх';return}if(p===0||p===4){$('#n2orb').textContent=p===0?'Авах':'Гаргах';$('#n2orb').style.transitionDuration=p===0?'4s':'6s';$('#n2orb').style.transform=p===0?'scale(1.25)':'scale(.85)'}t++};tick();interval=setInterval(tick,1000);$('#n2start').textContent='Зогсоох'}}
+else if(k==='check'){modal('Өөрийгөө ажиглах','<p class="note">Энэ нь баталгаажсан тест, эмнэлзүйн онош биш.</p><form id="n2check">'+['Амрах боломж гарсан уу?','Өөртөө цаг гаргасан уу?','Өдөр тутмын ажилдаа эрч хүчтэй байсан уу?'].map(q=>'<label>'+q+'<select required><option value="">Сонгоно уу</option><option value="0">Ховор</option><option value="1">Заримдаа</option><option value="2">Ихэнхдээ</option></select></label>').join('')+'<button class="go">Үр дүн харах</button></form><p id="n2result" aria-live="polite"></p>');$('#n2check').onsubmit=e=>{e.preventDefault();let n=[...e.target.querySelectorAll('select')].reduce((a,b)=>a+Number(b.value),0);$('#n2result').textContent=n<3?'Амрах, өөртөө цаг гаргах боломжоо эргэцүүлээрэй. Хэрэгтэй бол мэргэжлийн хүнтэй ярилцаарай.':'Өөрт тустай дадлаа анзаарч үргэлжлүүлээрэй.'}}
+else{modal('Миний орон зай','<p class="note">Зөвхөн энэ браузерт хадгалсан мэдрэмжийн тэмдэглэл. Нууц үгээр хамгаалагдаагүй.</p><div id="n2hist"></div><button class="go" id="n2clear">Бүх тэмдэглэл устгах</button>');let hist=$('#n2hist');read().forEach(x=>{let p=document.createElement('p');p.textContent=x.d+' · '+moods[x.m];hist.append(p)});if(!hist.children.length)hist.textContent='Тэмдэглэл байхгүй.';$('#n2clear').onclick=()=>{if(save([]))hist.textContent='Тэмдэглэл устгалаа.'}}}
+const faq=[['Үйлчилгээ','Ганцаарчилсан зөвлөгөө, байгууллагын сургалт, тархины нейрофитнес үйлчилгээтэй.'],['Үнэ','Үнэ, хугацааг төвтэй холбогдон тохиролцоно.'],['Цаг авах','Цаг авах товчоор хүсэлтээ бэлтгэх боломжтой.'],['Сургалт','Байгууллага болон бүлгийн сургалтын мэдээллийг Сургалтууд хэсгээс үзээрэй.'],['Холбоо барих','8080 3125 · namuun.psychologist@gmail.com']];
+function chat(){modal('NAMU · Таныг сонсох орон зай','<p class="note">Автомат FAQ туслах. AI биш, сэтгэл зүйч таны бичвэрийг уншихгүй.</p><div class="n2-options"><button class="fchip" id="n2faq">Мэдээлэл авах</button><button class="fchip" id="n2share">Сэтгэлээ хуваалцах</button></div><div id="n2chatbody"></div>');let area=$('#n2chatbody');function questions(){area.innerHTML='<p>Түгээмэл асуулт сонгоорой.</p><div class="n2-options">'+faq.map((x,i)=>'<button class="fchip" data-f="'+i+'">'+x[0]+'</button>').join('')+'</div><p class="n2-chat" id="n2reply" aria-live="polite">Танд юугаар туслах вэ?</p><button class="go" data-book>Цаг авах</button>';area.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>$('#n2reply').textContent=faq[+b.dataset.f][1])}$('#n2faq').onclick=questions;$('#n2share').onclick=()=>{area.innerHTML='<p>Энд өөрийн бодлоо бичиж болно. Бичвэр илгээгдэхгүй, хадгалагдахгүй, хариулт нь таны бичсэнийг ойлгож дүгнэхгүй.</p><label>Миний бодол<textarea id="n2thought" rows="5" maxlength="4000" autocomplete="off" placeholder="Өөртөө зориулж бичээрэй…"></textarea></label><div class="n2-options"><button class="go" id="n2done">Бичиж дууслаа</button><button class="fchip" id="n2erase">Арилгах</button></div><p id="n2reflect" aria-live="polite"></p><p class="note">Хэрэв та яг одоо аюулд байгаа бол ойр байгаа итгэлтэй хүн эсвэл орон нутгийн яаралтай тусламжид хандаарай.</p><button class="fchip" data-book>Мэргэжилтэнтэй холбогдох</button>';$('#n2done').onclick=()=>{if($('#n2thought').value.trim())$('#n2reflect').textContent='Өөртөө энэ хугацааг зориулсанд баярлалаа. Энэ бол автомат ерөнхий мэндчилгээ юм.'};$('#n2erase').onclick=()=>{$('#n2thought').value='';$('#n2reflect').textContent=''}};questions()}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-well]');if(b)wellness(b.dataset.well)});$('#namuFloat').onclick=chat;
+})();
+</script></body>
 </html>
