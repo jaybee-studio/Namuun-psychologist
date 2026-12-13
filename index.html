@@ -444,8 +444,10 @@ function loadBookingVerifier(){
   if(!bookingVerifier) bookingVerifier=new Promise((resolve,reject)=>{
     const script=document.createElement("script");
     script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    script.onload=()=>window.turnstile?.ready(()=>resolve(window.turnstile));
-    script.onerror=()=>{script.remove();bookingVerifier=null;reject(new Error("verification unavailable"))};
+    const failed=()=>{clearTimeout(timeout);script.remove();bookingVerifier=null;reject(new Error("verification unavailable"))};
+    const timeout=setTimeout(failed,12000);
+    script.onload=()=>{clearTimeout(timeout);const widget=window.turnstile;if(typeof widget?.render==="function")resolve(widget);else failed()};
+    script.onerror=failed;
     document.head.append(script);
   });
   return bookingVerifier;
