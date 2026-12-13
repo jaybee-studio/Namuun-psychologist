@@ -105,6 +105,8 @@ section{padding-block:56px}
 .eeg svg{width:100%;height:100%;display:block}
 
 .news{position:relative}
+.fb-tile-label{position:absolute;top:12px;left:12px;padding:5px 10px;border-radius:99px;background:#243024;color:white;font-size:12px;font-weight:700;z-index:1}
+#fb-more{text-align:center} #fb-more a{color:var(--olive-d)}
 .rail{display:flex;gap:34px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 24px 34px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .vid{flex:0 0 min(290px,78%);scroll-snap-align:start;padding:18px 16px 22px;display:flex;flex-direction:column;gap:12px;text-align:left}
@@ -355,6 +357,7 @@ footer>.wrap{position:relative}
   <div class="news">
    <div class="filters" id="filters" role="group" aria-label="Сэдвээр шүүх"></div>
    <div class="rail" id="rail"></div>
+   <p id="fb-more" hidden><a href="https://www.facebook.com/profile.php?id=100064110544169&amp;sk=reels_tab" target="_blank" rel="noopener">Facebook дээр бусад Reel үзэх ↗</a></p>
    <div class="arrows"><button id="prev" aria-label="Өмнөх">←</button><button id="next" aria-label="Дараах">→</button></div>
   </div>
  </section>
@@ -453,10 +456,13 @@ $("#diag").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(
 const thumb=(c,i)=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="320" height="200" fill="url(#g${i})"/><circle cx="110" cy="100" r="28" fill="#0003"/><circle cx="210" cy="104" r="30" fill="#0003"/><path d="M70 200q40-70 80 0zM170 200q40-72 80 0z" fill="#0003"/></svg>`;
 const esc=x=>String(x).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 let catF=-1;
+const curatedReels=[["1788720112280043","Тоглоом шоглоом яагаад эмзэг тусдаг вэ?","Бусдын мэдрэмжийг шүүмжлэхээсээ өмнө юуг анзаарч болох тухай.",0],["3845112885645071","Гомдлоо тайлъя","Гомдол, хэлж амжаагүй үг, өөрийн мэдрэмжийг ойлгох тухай.",0],["1095587480104147","Утсаа тавьж чадахгүй байна уу?","Тоглоом, сошиал хэрэглээ өдөр тутмын амьдралд хэрхэн нөлөөлж болох тухай.",3],["1043384385412823","Хэт хүлцэнгүй байдлаа анзаарах нь","Гомдсон ч «зүгээр ээ» гэж хэлдэг зэрэг өөртөө ажиглаж болох шинжүүд.",0],["2491186218056998","«Ммхм» гэдэг үгийг өөр өөрөөр ойлгох нь","Өдөр тутмын харилцааны тухай хөнгөн бичлэг.",2],["1591127332224446","Аавын ээнэгшилт гэж юу вэ?","Хүүхэд аавтайгаа харилцахдаа аюулгүй байдал, итгэлийг хэрхэн мэдэрдэг тухай.",1],["1998000584253475","Би өөрийгөө хөгжүүлэх гэж хичээгээд байна уу?","Өөрийгөө хөгжүүлэх оролдлогоо эргэцүүлэх богино бичлэг.",0],["3987626588211264","Хайртай байх нэг зүйл","Хайр, харилцааны талаар өөрөөсөө асууж болох асуултууд.",2],["1411971320830474","Сэтгэл хөдлөлөө удирдах уу, удирдуулах уу?","Сэтгэл хөдлөл, түүнд хэрхэн хариу үйлдэл үзүүлдэг тухай.",3],["1229280472993216","Мууг нь мэдсээр байж яагаад буцаад очдог вэ?","Өмнөх харилцаа руу буцдаг шалтгааныг эргэцүүлэх бичлэг.",2]].map(([id,t,d,cat])=>({id,t,d,cat,url:"https://www.facebook.com/reel/"+id+"/",lab:"FACEBOOK REEL",topic:"Сэтгэл зүйч Б. Намуун",platform:"facebook"}));
+NEWS.splice(Math.min(3,NEWS.length),0,...curatedReels);
 function renderNews(){
-  $("#filters").innerHTML=["Бүгд",...CATS].map((c,i)=>`<button class="fchip${catF===i-1?" on":""}" data-c="${i-1}">${c}</button>`).join("");
-  $("#rail").innerHTML=NEWS.map((n,i)=>({n,i})).filter(o=>catF<0||o.n.cat===catF).map(({n,i})=>`<article class="paper vid"><a class="thumb" href="${esc(n.url||("https://youtu.be/"+n.id+(n.si?"?si="+n.si:"")))}" target="_blank" rel="noopener" aria-label="Видео үзэх: ${esc(n.t)}">${thumb(CCOL[n.cat],i)}<img src="${esc(n.thumbnail||("https://i.ytimg.com/vi/"+n.id+"/hqdefault.jpg"))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></span></a><span class="ep">${esc(n.lab)}</span><h3>${esc(n.t)}</h3><p class="topic">${esc(n.topic)}</p><p>${esc(n.d)}</p><span class="cat">${CATS[n.cat]}</span></article>`).join("");
+  $("#filters").innerHTML=[[-1,"Бүгд"],[-2,"Facebook Reel"],...CATS.map((c,i)=>[i,c])].map(([id,label])=>`<button class="fchip${catF===id?" on":""}" data-c="${id}" aria-pressed="${catF===id}">${label}</button>`).join("");
+  $("#rail").innerHTML=NEWS.map((n,i)=>({n,i})).filter(o=>catF===-1||(catF===-2?o.n.platform==="facebook":o.n.cat===catF)).map(({n,i})=>`<article class="paper vid"><a class="thumb" href="${esc(n.url||("https://youtu.be/"+n.id+(n.si?"?si="+n.si:"")))}" target="_blank" rel="noopener" aria-label="Видео үзэх: ${esc(n.t)}">${thumb(CCOL[n.cat],i)}${n.platform==="facebook"?`<span class="fb-tile-label">Facebook Reel</span>`:`<img src="${esc(n.thumbnail||("https://i.ytimg.com/vi/"+n.id+"/hqdefault.jpg"))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`}<span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></span></a><span class="ep">${esc(n.lab)}</span><h3>${esc(n.t)}</h3><p class="topic">${esc(n.topic)}</p><p>${esc(n.d)}</p><span class="cat">${CATS[n.cat]}</span></article>`).join("");
   $("#rail").scrollTo({left:0});
+  $("#fb-more").hidden=catF!==-2;
 }
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){catF=+b.dataset.c;renderNews()}});
 renderNews();
@@ -468,15 +474,15 @@ async function loadFacebookReels(){
     if(!response.ok)return;
     const payload=await response.json();
     const items=Array.isArray(payload)?payload:(payload.reels||[]);
-    const mapped=items.map(item=>({
-      id:"",si:"",lab:"FACEBOOK REEL",
-      t:item.title||"Сэтгэл зүйн зөвлөгөө",
-      topic:"Facebook Reel · "+(item.created_at?new Date(item.created_at).toLocaleDateString("mn-MN"):""),
-      d:item.description||"Сэтгэл зүйн зөвлөгөө, мэдээлэл.",
-      cat:3,url:item.url,thumbnail:item.thumbnail||""
-    })).filter(item=>item.url);
-    const known=new Set(NEWS.map(item=>item.url).filter(Boolean));
-    const fresh=mapped.filter(item=>!known.has(item.url));
+    const known=new Set(NEWS.filter(item=>item.platform==="facebook").map(item=>item.id));
+    const fresh=[];
+    for(const item of items){
+      let link;try{link=new URL(item.url)}catch{continue}
+      const parts=link.pathname.split("/").filter(Boolean),id=parts[1];
+      if(link.protocol!=="https:"||!["facebook.com","www.facebook.com"].includes(link.hostname)||parts.length!==2||parts[0]!=="reel"||!/^[0-9]+$/.test(id)||known.has(id))continue;
+      known.add(id);
+      fresh.push({id,t:item.title||"Сэтгэл зүйн зөвлөгөө",d:item.description||"Сэтгэл зүйн зөвлөгөө, мэдээлэл.",cat:3,lab:"FACEBOOK REEL",topic:"Сэтгэл зүйч Б. Намуун",url:"https://www.facebook.com/reel/"+id+"/",platform:"facebook"});
+    }
     if(fresh.length){NEWS.unshift(...fresh);renderNews();}
   }catch(error){console.warn("Facebook Reels feed is not available yet.",error);}
 }
