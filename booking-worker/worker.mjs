@@ -1,13 +1,15 @@
 const SITE = "https://namuun.site";
 const TIMES = ["10:00","11:00","12:00","14:00","15:00","16:00","17:00"];
+const SERVICES = new Set(["Ганцаарчилсан зөвлөгөө","Байгууллагын сургалт","Анхаарал төвлөрүүлэх дасгал, зөвлөгөө","Burnout-аас сэргийлэх нь","Сэтгэл зүйн боловсролтой эцэг эх","Оюуны төвлөрөл ба Бүтээмж","Мэргэжлийн харилцаа ба Сэтгэл зүйн хил хязгаар","Мэдрэмжээ удирдаж өөрийгөө таних нь","Нойрны дадлын тухай сургалт","Mindful Leadership","Түгшүүрийг ойлгох, зохицуулах арга","Сэтгэл хөдлөлөө хянах тархины дасгал","Оношилгоо"]);
 const MODES = ["Биечлэн","Онлайн"];
 const CAP = 4096;
-const allowed = ["name","tel","date","time","mode","token"];
+const required = ["name","tel","date","time","mode","token"];
+const allowed = [...required,"service"];
 const zone = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Ulaanbaatar", year:"numeric",month:"2-digit",day:"2-digit"});
 const reply = (status, data, cors = true) => new Response(data ? JSON.stringify(data) : null, {
   status, headers: {"Content-Type":"application/json","Cache-Control":"no-store", ...(cors ? {
     "Access-Control-Allow-Origin":SITE, "Access-Control-Allow-Methods":"POST, OPTIONS",
-    "Access-Control-Allow-Headers":"Content-Type", "Vary":"Origin"
+    "Access-Control-Allow-Headers":"Content-Type", "X-Booking-Features":"service", "Vary":"Origin"
   }: {})}
 });
 async function boundedJson(request) {
@@ -21,7 +23,7 @@ async function boundedJson(request) {
     if(size+value.byteLength>CAP){await reader.cancel();throw Error("size")}
     buffer.set(value,size);size+=value.byteLength;
   }
-  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(buffer.subarray(0,size)));
+  return JSON.parse(new TextDecoder("utf-8",{fatal:true,ignoreBOM:false}).decode(buffer.subarray(0,size)));
 }
 export default {
   async fetch(request, env) {
@@ -34,7 +36,7 @@ export default {
       return reply(503,{ok:false,reason:"not_configured"});
     let data;
     try{data=await boundedJson(request)}catch{return reply(400,{ok:false,reason:"invalid"})}
-    if(!data||Array.isArray(data)||Object.keys(data).some(k=>!allowed.includes(k))||allowed.some(k=>typeof data[k]!=="string"))
+    if(!data||Array.isArray(data)||Object.keys(data).some(k=>!allowed.includes(k))||required.some(k=>typeof data[k]!=="string")||(Object.hasOwn(data,"service")&&!SERVICES.has(data.service)))
       return reply(400,{ok:false,reason:"invalid"});
     const name=data.name.trim().replace(/ {2,}/g," ");
     const tel=data.tel.replace(/[ -]/g,"");
@@ -53,7 +55,7 @@ export default {
       if(!v.ok||!result.success||result.hostname!=="namuun.site"||result.action!=="namuun_booking")
         return reply(403,{ok:false,reason:"verification"});
     }catch{return reply(503,{ok:false,reason:"verification"})}
-    const text=["Намуухан • Цаг авах шинэ хүсэлт","Нэр: "+name,"Утас: "+tel,"Сонгосон цаг: "+date+" "+time+" (УБ)","Хэлбэр: "+mode,"Цаг хараахан баталгаажаагүй."].join("\n");
+    const text=["Намуухан • Цаг авах шинэ хүсэлт","Нэр: "+name,"Утас: "+tel,...(data.service?["Үйлчилгээ: "+data.service]:[]),"Сонгосон цаг: "+date+" "+time+" (УБ)","Хэлбэр: "+mode,"Цаг хараахан баталгаажаагүй."].join("\n");
     try{
       const res=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{
         method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(8500),
