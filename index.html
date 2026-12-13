@@ -434,24 +434,74 @@ function detail(title,desc,tags,svc){
   $("#goBook").onclick=()=>booking(svc);
 }
 const SERVICES=["Ганцаарчилсан зөвлөгөө","Байгууллагын сургалт","Анхаарал төвлөрүүлэх дасгал, зөвлөгөө",...TRAIN,...DIAG.map(d=>"Оношилгоо: "+d)];
+// Configure public endpoint and widget site key only after the dedicated group is verified.
+const BOOKING_API="https://namuun-booking.jakj8334.workers.dev/booking";
+const BOOKING_SITE_KEY="0x4AAAAAAGtSfow5XoIruS9q";
+const bookingTelegram=Boolean(BOOKING_API&&BOOKING_SITE_KEY);
+let bookingVerifier;
+function loadBookingVerifier(){
+  if(window.turnstile) return Promise.resolve(window.turnstile);
+  if(!bookingVerifier) bookingVerifier=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.onload=()=>window.turnstile?.ready(()=>resolve(window.turnstile));
+    script.onerror=()=>{script.remove();bookingVerifier=null;reject(new Error("verification unavailable"))};
+    document.head.append(script);
+  });
+  return bookingVerifier;
+}
 function booking(pre){
   const now=new Date(); const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
   show(`<h3 id="dt" tabindex="-1">Цаг авах</h3><form id="bf" novalidate>
-  <label for="f-name">Нэр<input id="f-name" autocomplete="name" placeholder="Таны нэр"><span class="err" id="e-name"></span></label>
-  <label for="f-tel">Утасны дугаар<input id="f-tel" inputmode="tel" autocomplete="tel" placeholder="8080 0000"><span class="err" id="e-tel"></span></label>
+  <label for="f-name">Нэр<input id="f-name" maxlength="60" autocomplete="name" placeholder="Таны нэр"><span class="err" id="e-name"></span></label>
+  <label for="f-tel">Утасны дугаар<input id="f-tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="8080 0000"><span class="err" id="e-tel"></span></label>
   <label for="f-svc">Үйлчилгээ<select id="f-svc">${SERVICES.map(s=>`<option ${s===pre?"selected":""}>${s}</option>`).join("")}</select></label>
   <div class="row2"><label for="f-date">Огноо<input id="f-date" type="date" min="${today}"><span class="err" id="e-date"></span></label>
   <label for="f-time">Цаг<select id="f-time">${["10:00","11:00","12:00","14:00","15:00","16:00","17:00"].map(t=>`<option>${t}</option>`).join("")}</select></label></div>
-  <label>Хэлбэр<select id="f-mode"><option>Биечлэн</option><option>Онлайн</option></select></label><button type="button" class="fchip" id="n2demo">Демо захиалга турших (мэдээлэл илгээхгүй)</button><p class="note">Хүсэлтэд таны нэр, утас болон уулзалтын сонголт л орно. Та имэйл апп дээрээс өөрөө илгээхэд л төвийн namuun.psychologist@gmail.com хаягт очно. Эрүүл мэндийн болон бусад эмзэг мэдээлэл нэмэх шаардлагагүй.</p>
-  <button class="go" type="submit">Имэйл хүсэлт бэлтгэх</button><p class="note" style="margin:0">Энэ товч хүсэлтийг шууд илгээхгүй. Эсвэл +976 8080 3125 дугаараар залгаарай.</p></form>`);
+  <label>Хэлбэр<select id="f-mode"><option>Биечлэн</option><option>Онлайн</option></select></label><button type="button" class="fchip" id="n2demo">Демо захиалга турших (мэдээлэл илгээхгүй)</button>${bookingTelegram?`<p class="note">Илгээхэд таны нэр, утас, сонгосон өдөр, цаг, уулзалтын хэлбэрийг цаг зохицуулах эрхтэй багийн хувийн Telegram группт дамжуулна. Үйлчилгээний сонголт, эрүүл мэндийн мэдээллийг Telegram-д дамжуулахгүй. Цагийг тантай холбогдож баталгаажуулна.</p><label style="display:flex;align-items:flex-start;gap:8px"><input id="bf-consent" type="checkbox" style="width:auto;margin-top:3px">Дээрх мэдээллийг Telegram-аар дамжуулахыг зөвшөөрч байна.</label><div id="bf-check"></div><p class="note" id="bf-status" role="status"></p><button class="go" id="bf-submit" type="submit" disabled>Цаг авах хүсэлт илгээх</button><p class="note" style="margin:0">Мөн <a href="tel:+97680803125">+976 8080 3125</a> дугаараар залгаж болно.</p>`:`<p class="note">Хүсэлтэд таны нэр, утас болон уулзалтын сонголт л орно. Та имэйл апп дээрээс өөрөө илгээхэд л төвийн namuun.psychologist@gmail.com хаягт очно. Эрүүл мэндийн болон бусад эмзэг мэдээлэл нэмэх шаардлагагүй.</p>
+  <button class="go" type="submit">Имэйл хүсэлт бэлтгэх</button><p class="note" style="margin:0">Энэ товч хүсэлтийг шууд илгээхгүй. Эсвэл +976 8080 3125 дугаараар залгаарай.</p>`}</form>`);
   $("#n2demo").onclick=()=>{const d=$("#f-date").value;if(!d||d<today){$("#e-date").textContent="Өнөөдрийн эсвэл ирээдүйн огноо сонгоно уу.";return}$("#e-date").textContent="Демо: "+d+" · "+$("#f-time").value+" · "+$("#f-mode").value+" — бодит захиалга үүсээгүй."};
-  $("#bf").addEventListener("submit",e=>{
+  const form=$("#bf");
+  let verifierId,token="",sending=false;
+  if(bookingTelegram){
+    const submit=form.querySelector("#bf-submit"), status=form.querySelector("#bf-status");
+    const ready=()=>{submit.disabled=sending||!token||!form.querySelector("#bf-consent").checked};
+    form.querySelector("#bf-consent").onchange=ready;
+    loadBookingVerifier().then(widget=>{
+      if(!form.isConnected||ov.hidden)return;
+      verifierId=widget.render(form.querySelector("#bf-check"),{sitekey:BOOKING_SITE_KEY,action:"namuun_booking",appearance:"interaction-only",
+        callback:value=>{token=value;status.textContent="";ready()},
+        "expired-callback":()=>{token="";ready();widget.reset(verifierId)},
+        "error-callback":()=>{token="";ready();status.textContent="Баталгаажуулах боломжгүй байна. Хуудсаа сэргээгээд үзэх эсвэл утсаар холбогдоорой."}});
+    }).catch(()=>{status.textContent="Баталгаажуулах боломжгүй байна. Утсаар холбогдоорой."});
+  }
+  form.addEventListener("submit",async e=>{
     e.preventDefault();let bad=false;const set=(id,m)=>{$("#e-"+id).textContent=m;if(m)bad=true};
     set("name",$("#f-name").value.trim()?"":"Нэрээ бичнэ үү.");
     set("tel",/^[\d\s+\-]{8,}$/.test($("#f-tel").value.trim())?"":"Утасны дугаараа зөв оруулна уу.");
     set("date",$("#f-date").value>=today?"":"Өнөөдрөөс хойших огноо сонгоно уу.");
     if(bad)return;
     const v=id=>$("#f-"+id).value;
+    if(bookingTelegram){
+      const status=form.querySelector("#bf-status"), submit=form.querySelector("#bf-submit");
+      if(sending||!token||!form.querySelector("#bf-consent").checked)return;
+      if(!/^[\p{L}\p{M} .’'-]{1,60}$/u.test(v("name").trim())||!/^(?:\+976)?\d{8}$/.test(v("tel").replace(/[ -]/g,""))){status.textContent="Нэр болон 8 оронтой утасны дугаараа шалгана уу.";return}
+      sending=true;submit.disabled=true;status.textContent="Илгээж байна…";
+      try{
+        const resp=await fetch(BOOKING_API,{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(19000),
+          body:JSON.stringify({name:v("name"),tel:v("tel"),date:v("date"),time:v("time"),mode:v("mode"),token})});
+        const data=await resp.json();
+        if(!form.isConnected||ov.hidden)return;
+        if(resp.ok&&data.ok===true){
+          dc.innerHTML='<div class="ok"><h3 id="dt" tabindex="-1">Хүсэлт илгээгдлээ</h3><p>Энэ нь цаг баталгаажсан гэсэн үг биш. Цаг тохирохоор тантай утсаар холбогдоно.</p><button class="go" id="okc">Хаах</button></div>';
+          $("#okc").onclick=hide;$("#okc").focus();return;
+        }
+        if(data.reason==="uncertain"){status.textContent="Хүсэлт очсон эсэх тодорхойгүй байна. Давхар илгээлгүй утсаар лавлаарай.";return}
+        sending=false;token="";window.turnstile?.reset(verifierId);
+        status.textContent="Хүсэлт илгээгдсэнгүй. Мэдээллээ шалгаад дахин оролдох эсвэл утсаар холбогдоорой.";
+      }catch{if(form.isConnected)status.textContent="Хүсэлт очсон эсэх тодорхойгүй байна. Давхар илгээлгүй утсаар лавлаарай."}
+      return;
+    }
     const subj=encodeURIComponent("Цаг авах хүсэлт: "+v("svc"));
     const body=encodeURIComponent("Нэр: "+v("name")+"\nУтас: "+v("tel")+"\nҮйлчилгээ: "+v("svc")+"\nХүссэн огноо: "+v("date")+" "+v("time")+"\nХэлбэр: "+v("mode"));
     const href="mailto:namuun.psychologist@gmail.com?subject="+subj+"&body="+body;
