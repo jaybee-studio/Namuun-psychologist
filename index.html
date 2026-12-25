@@ -184,6 +184,15 @@ label{display:grid;gap:5px;font-size:13px;font-weight:700}
 input,select,textarea{font:inherit;min-height:46px;padding:11px 12px;border:1.5px solid #cfc9b8;border-radius:12px;background:#fff;color:var(--ink);width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--olive);outline:0;box-shadow:0 0 0 3px rgba(107,110,86,.2)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.booking-context{display:grid;gap:12px}
+.booking-context[hidden]{display:none}
+.booking-location,.booking-time-local{background:#ece8d9;border:1px solid #d5d0bd;border-radius:12px;padding:13px 15px;font-size:13px;line-height:1.5;color:var(--olive-d)}
+.booking-location strong{display:block;margin-bottom:4px;font-size:14px}
+.booking-location a{display:inline-block;margin-top:7px;color:var(--olive-d);text-underline-offset:3px;font-weight:700}
+.contact .visit-address{display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.contact .visit-address address{font-style:normal;overflow-wrap:anywhere}
+.contact .visit-address a{display:inline;margin-top:4px}
+@media(max-width:400px){.dlg{padding-inline:18px}.row2{gap:8px}}
 .err{color:#9a3b2e;font-size:12px;font-weight:500;min-height:0}
 .go{background:var(--olive);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-weight:800;font-size:15px}
 .go:hover{background:var(--olive-d)}
@@ -386,6 +395,7 @@ footer>.wrap{position:relative}
    <div class="contact">
     <h3>Холбоо барих</h3>
     <ul>
+     <li class="visit-address"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8z"/><circle cx="12" cy="9" r="3" fill="#6b6e56"/></svg><address><strong>Сайн сонсогч сэтгэл зүйн төв</strong><br>13-р хороолол, Натурын баруун талд, UB Tower-ийн PLUS оффис төв, 4-р давхар, 407 тоот<br><a href="https://www.google.com/maps/search/?api=1&amp;query=UB%20Tower%20PLUS%20Office%20Ulaanbaatar" target="_blank" rel="noopener noreferrer">Газрын зураг дээр хайх ↗</a></address></li>
      <li><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M8.4 6.8c.4-.3 1-.2 1.2.3l.8 1.8c.2.4.1.8-.2 1.1l-.6.5c.6 1.2 1.6 2.3 2.9 3l.6-.6c.3-.3.7-.4 1.1-.2l1.8.8c.5.2.6.8.3 1.2-.6.9-1.5 1.3-2.5 1.1-3.3-.7-6-3.4-6.7-6.7-.2-1 .2-1.9 1.3-2.3z" fill="#6b6e56"/></svg><a class="plain" href="tel:+97680803125">+976 8080 3125</a></li>
      <li><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M13.3 20v-6.5h2.2l.4-2.6h-2.6V9.3c0-.8.3-1.3 1.4-1.3h1.3V5.7c-.2 0-1-.1-2-.1-2 0-3.3 1.2-3.3 3.4v1.9H8.5v2.6h2.2V20z" fill="#6b6e56"/></svg><a href="https://www.facebook.com/profile.php?id=100064110544169" target="_blank" rel="noopener">Сэтгэл зүйч Б.Намуун</a></li>
      <li><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="currentColor"/><rect x="6" y="6" width="12" height="12" rx="3.8" fill="none" stroke="#6b6e56" stroke-width="1.8"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#6b6e56" stroke-width="1.8"/><circle cx="15.7" cy="8.3" r="1" fill="#6b6e56"/></svg><a href="https://www.instagram.com/namu_annn/" target="_blank" rel="noopener">Namu_ann</a></li>
@@ -393,7 +403,7 @@ footer>.wrap{position:relative}
     </ul>
    </div>
   </div>
-  <div class="legal">Итгэл сургалтын төв<br><small>Веб сайтыг: JayBee Studio</small></div>
+  <div class="legal">Сайн сонсогч сэтгэл зүйн төв<br><small>Веб сайтыг: JayBee Studio</small></div>
  </div>
 </footer>
 
@@ -452,17 +462,57 @@ function loadBookingVerifier(){
   });
   return bookingVerifier;
 }
+const BOOKING_ADDRESS="13-р хороолол, Натурын баруун талд, UB Tower-ийн PLUS оффис төв, 4-р давхар, 407 тоот";
+const UB_ZONE="Asia/Ulaanbaatar";
+const ubDate=d=>new Intl.DateTimeFormat("sv-SE",{timeZone:UB_ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+function bookingZones(){
+  const detected=Intl.DateTimeFormat().resolvedOptions().timeZone||UB_ZONE;
+  const common=[UB_ZONE,"Asia/Hovd","Asia/Seoul","Asia/Tokyo","Asia/Manila","Asia/Shanghai","Asia/Singapore","Asia/Bangkok","Europe/London","Europe/Berlin","America/New_York","America/Los_Angeles","Australia/Sydney","UTC"];
+  const zones=[...new Set([detected,...common,...(Intl.supportedValuesOf?.("timeZone")||[])])];
+  return zones.map(z=>'<option value="'+z+'" '+(z===detected?'selected':'')+'>'+z.replaceAll("_"," ")+(z===detected?" (төхөөрөмжийн цагийн бүс)":"")+'</option>').join("");
+}
+function localBookingTime(date,time,timezone){
+  if(!date||!time||!timezone)return "";
+  try{return new Intl.DateTimeFormat("sv-SE",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"shortOffset"}).format(new Date(date+"T"+time+":00+08:00"))}catch{return ""}
+}
 function booking(pre){
-  const now=new Date(); const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const now=new Date(); const today=ubDate(now), max=ubDate(new Date(now.getTime()+180*86400000));
   show(`<h3 id="dt" tabindex="-1">Цаг авах</h3><form id="bf" novalidate>
   <label for="f-name">Нэр<input id="f-name" maxlength="60" autocomplete="name" placeholder="Таны нэр"><span class="err" id="e-name"></span></label>
   <label for="f-tel">Утасны дугаар<input id="f-tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="8080 0000"><span class="err" id="e-tel"></span></label>
   <label for="f-svc">Үйлчилгээ<select id="f-svc">${SERVICES.map(s=>`<option ${s===pre?"selected":""}>${s}</option>`).join("")}</select></label>
-  <div class="row2"><label for="f-date">Огноо<input id="f-date" type="date" min="${today}"><span class="err" id="e-date"></span></label>
-  <label for="f-time">Цаг<select id="f-time">${["10:00","11:00","12:00","14:00","15:00","16:00","17:00"].map(t=>`<option>${t}</option>`).join("")}</select></label></div>
-  <label>Хэлбэр<select id="f-mode"><option>Биечлэн</option><option>Онлайн</option></select></label>${bookingTelegram?`<p class="note">Таны нэр, утасны дугаар, сонгосон үйлчилгээ, өдөр, цаг болон уулзалтын хэлбэрийг цаг зохицуулах багийн дотоод группт илгээнэ. Оношилгооны нарийн сэдэв, эрүүл мэндийн мэдээллийг группт дамжуулахгүй. Цагийг баталгаажуулахаар тантай утсаар холбогдоно.</p><label style="display:flex;align-items:flex-start;gap:8px"><input id="bf-consent" type="checkbox" style="width:auto;margin-top:3px">Мэдээллээ шалгасан бөгөөд цаг авах хүсэлтээ илгээхийг зөвшөөрч байна.</label><div id="bf-check"></div><p class="note" id="bf-status" role="status"></p><button class="go" id="bf-submit" type="submit" disabled>Цаг авах хүсэлт илгээх</button><p class="note" style="margin:0">Мөн <a href="tel:+97680803125">+976 8080 3125</a> дугаараар залгаж болно.</p>`:`<p class="note">Хүсэлтэд таны нэр, утас болон уулзалтын сонголт л орно. Та имэйл апп дээрээс өөрөө илгээхэд л төвийн namuun.psychologist@gmail.com хаягт очно. Эрүүл мэндийн болон бусад эмзэг мэдээлэл нэмэх шаардлагагүй.</p>
+  <label for="f-mode">Уулзалтын хэлбэр<select id="f-mode"><option>Биечлэн</option><option>Онлайн</option></select></label>
+  <div id="bf-onsite" class="booking-context">
+    <div class="booking-location"><strong>📍 Сайн сонсогч сэтгэл зүйн төв</strong>${BOOKING_ADDRESS}<br><a href="https://www.google.com/maps/search/?api=1&amp;query=UB%20Tower%20PLUS%20Office%20Ulaanbaatar" target="_blank" rel="noopener noreferrer">Газрын зураг дээр хайх ↗</a></div>
+  </div>
+  <div id="bf-online" class="booking-context" hidden>
+    <label for="f-location">Таны байгаа улс, хот<input id="f-location" maxlength="100" placeholder="Жишээ: БНСУ, Сөүл" autocomplete="off"><span class="err" id="e-location"></span></label>
+    <label for="f-timezone">Таны цагийн бүс<select id="f-timezone">${bookingZones()}</select><small class="note">Төхөөрөмжөөс тань санал болгосон бүсийг шалгаад шаардлагатай бол солиорой.</small><span class="err" id="e-timezone"></span></label>
+    <label for="f-email">Имэйл хаяг<input id="f-email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com"><span class="err" id="e-email"></span></label>
+  </div>
+  <div class="row2"><label for="f-date">Огноо (УБ)<input id="f-date" type="date" min="${today}" max="${max}"><span class="err" id="e-date"></span></label>
+  <label for="f-time">Цаг (УБ, UTC+8)<select id="f-time">${["10:00","11:00","12:00","14:00","15:00","16:00","17:00"].map(t=>`<option>${t}</option>`).join("")}</select></label></div>
+  <div class="booking-context" id="bf-local" hidden><div class="booking-time-local" id="bf-local-time" aria-live="polite">Огноо, цаг сонгоход таны орон нутгийн цаг энд харагдана.</div></div>${bookingTelegram?`<p class="note">Таны нэр, утасны дугаар, сонгосон үйлчилгээ, өдөр, цаг, уулзалтын хэлбэрийг цаг зохицуулах багийн дотоод группт илгээнэ. Онлайн уулзалтын үед улс, хот, цагийн бүс, имэйл хаягийг мөн илгээнэ. Оношилгооны нарийн сэдэв, эрүүл мэндийн мэдээлэл оруулах шаардлагагүй. Цагийг утас эсвэл имэйлээр баталгаажуулна.</p><label style="display:flex;align-items:flex-start;gap:8px"><input id="bf-consent" type="checkbox" style="width:auto;margin-top:3px">Мэдээллээ шалгасан бөгөөд цаг авах хүсэлтээ илгээхийг зөвшөөрч байна.</label><div id="bf-check"></div><p class="note" id="bf-status" role="status"></p><button class="go" id="bf-submit" type="submit" disabled>Цаг авах хүсэлт илгээх</button><p class="note" style="margin:0">Мөн <a href="tel:+97680803125">+976 8080 3125</a> дугаараар залгаж болно.</p>`:`<p class="note">Хүсэлтэд таны нэр, утас, уулзалтын сонголт болон онлайн бол улс, хот, цагийн бүс, имэйл орно. Та имэйл апп дээрээс өөрөө илгээхэд л төвийн namuun.psychologist@gmail.com хаягт очно. Эрүүл мэндийн болон бусад эмзэг мэдээлэл нэмэх шаардлагагүй.</p>
   <button class="go" type="submit">Имэйл хүсэлт бэлтгэх</button><p class="note" style="margin:0">Энэ товч хүсэлтийг шууд илгээхгүй. Эсвэл +976 8080 3125 дугаараар залгаарай.</p>`}</form>`);
   const form=$("#bf");
+  const v=id=>form.querySelector("#f-"+id).value;
+  const isOnline=()=>v("mode")==="Онлайн";
+  const syncClock=()=>{
+    const local=localBookingTime(v("date"),v("time"),v("timezone"));
+    form.querySelector("#bf-local-time").textContent=local?"Таны орон нутгийн цаг: "+local+" ("+v("timezone")+")":"Огноо, цаг сонгоход таны орон нутгийн цаг энд харагдана.";
+  };
+  const syncMode=()=>{
+    const online=isOnline();
+    form.querySelector("#bf-onsite").hidden=online;
+    form.querySelector("#bf-online").hidden=!online;
+    form.querySelector("#bf-local").hidden=!online;
+    for(const key of ["location","timezone","email"]){const el=form.querySelector("#f-"+key);el.disabled=!online;el.required=online;form.querySelector("#e-"+key).textContent="";}
+    form.querySelector("#f-tel").placeholder=online?"+82 10 1234 5678":"8080 0000";
+    syncClock();
+  };
+  form.querySelector("#f-mode").addEventListener("change",syncMode);
+  for(const key of ["date","time","timezone"])form.querySelector("#f-"+key).addEventListener("change",syncClock);
+  syncMode();
   let verifierId,token="",sending=false;
   if(bookingTelegram){
     const submit=form.querySelector("#bf-submit"), status=form.querySelector("#bf-status");
@@ -479,22 +529,28 @@ function booking(pre){
   form.addEventListener("submit",async e=>{
     e.preventDefault();let bad=false;const set=(id,m)=>{$("#e-"+id).textContent=m;if(m)bad=true};
     set("name",$("#f-name").value.trim()?"":"Нэрээ бичнэ үү.");
-    set("tel",/^[\d\s+\-]{8,}$/.test($("#f-tel").value.trim())?"":"Утасны дугаараа зөв оруулна уу.");
-    set("date",$("#f-date").value>=today?"":"Өнөөдрөөс хойших огноо сонгоно уу.");
+    const tel=v("tel").replace(/[ -]/g,"");
+    set("tel",(isOnline()?/^(?:\+\d{8,15}|\d{8})$/:/^(?:\+976)?\d{8}$/).test(tel)?"":"Утасны дугаараа зөв оруулна уу. Гадаад дугаарт улсын код нэмнэ.");
+    set("date",v("date")>=today&&v("date")<=max?"":"180 хоногийн дотор огноо сонгоно уу.");
+    if(isOnline()){
+      set("location",/^[\p{L}\p{M}\p{N} .,'’()\-]{2,100}$/u.test(v("location").trim())?"":"Байгаа улс, хотоо бичнэ үү.");
+      set("timezone",localBookingTime(v("date")||today,v("time"),v("timezone"))?"":"Цагийн бүсээ сонгоно уу.");
+      set("email",/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v("email").trim())?"":"Зөв имэйл хаяг оруулна уу.");
+    }
     if(bad)return;
-    const v=id=>$("#f-"+id).value;
+    const onlineDetails=isOnline()?{location:v("location").trim(),timezone:v("timezone"),email:v("email").trim()}:{};
     if(bookingTelegram){
       const status=form.querySelector("#bf-status"), submit=form.querySelector("#bf-submit");
       if(sending||!token||!form.querySelector("#bf-consent").checked)return;
-      if(!/^[\p{L}\p{M} .’'-]{1,60}$/u.test(v("name").trim())||!/^(?:\+976)?\d{8}$/.test(v("tel").replace(/[ -]/g,""))){status.textContent="Нэр болон 8 оронтой утасны дугаараа шалгана уу.";return}
+      if(!/^[\p{L}\p{M} .’'-]{1,60}$/u.test(v("name").trim())){status.textContent="Нэрээ шалгана уу.";return}
       sending=true;submit.disabled=true;status.textContent="Илгээж байна…";
       try{
         const resp=await fetch(BOOKING_API,{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(19000),
-          body:JSON.stringify({name:v("name"),tel:v("tel"),date:v("date"),time:v("time"),mode:v("mode"),service:v("svc").startsWith("Оношилгоо:")?"Оношилгоо":v("svc"),token})});
+          body:JSON.stringify({name:v("name"),tel:v("tel"),date:v("date"),time:v("time"),mode:v("mode"),service:v("svc").startsWith("Оношилгоо:")?"Оношилгоо":v("svc"),...onlineDetails,token})});
         const data=await resp.json();
         if(!form.isConnected||ov.hidden)return;
         if(resp.ok&&data.ok===true){
-          dc.innerHTML='<div class="ok"><h3 id="dt" tabindex="-1">Хүсэлт илгээгдлээ</h3><p>Цагийг баталгаажуулахаар тантай утсаар холбогдоно.</p><button class="go" id="okc">Хаах</button></div>';
+          dc.innerHTML='<div class="ok"><h3 id="dt" tabindex="-1">Хүсэлт илгээгдлээ</h3><p>Цагийг баталгаажуулахаар тантай утас эсвэл имэйлээр холбогдоно.</p><button class="go" id="okc">Хаах</button></div>';
           $("#okc").onclick=hide;$("#okc").focus();return;
         }
         if(data.reason==="uncertain"){status.textContent="Хүсэлт очсон эсэх тодорхойгүй байна. Давхар илгээлгүй утсаар лавлаарай.";return}
@@ -504,7 +560,7 @@ function booking(pre){
       return;
     }
     const subj=encodeURIComponent("Цаг авах хүсэлт: "+v("svc"));
-    const body=encodeURIComponent("Нэр: "+v("name")+"\nУтас: "+v("tel")+"\nҮйлчилгээ: "+v("svc")+"\nХүссэн огноо: "+v("date")+" "+v("time")+"\nХэлбэр: "+v("mode"));
+    const body=encodeURIComponent(["Нэр: "+v("name"),"Утас: "+v("tel"),"Үйлчилгээ: "+v("svc"),"Хүссэн цаг (УБ): "+v("date")+" "+v("time"),"Хэлбэр: "+v("mode"),...(isOnline()?["Улс, хот: "+onlineDetails.location,"Цагийн бүс: "+onlineDetails.timezone,"Орон нутгийн цаг: "+localBookingTime(v("date"),v("time"),onlineDetails.timezone),"Имэйл: "+onlineDetails.email]:["Байршил: Сайн сонсогч сэтгэл зүйн төв, "+BOOKING_ADDRESS])].join("\n"));
     const href="mailto:namuun.psychologist@gmail.com?subject="+subj+"&body="+body;
     dc.innerHTML=`<div class="ok"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="48" height="36" rx="6"/><path d="M10 18l22 17 22-17"/></svg><h3 id="dt" tabindex="-1" style="padding:0">Хүсэлтээ имэйлээр илгээнэ</h3><p>Доорх товчийг дарахад таны имэйл програм бэлэн болсон захиатай нээгдэнэ. Захиаг илгээснээр хүсэлт Намуунд очино.</p><p><a class="go" style="display:inline-block;text-decoration:none" href="${href}">Имэйл нээх</a></p><p class="note">Имэйл програм нээгдэхгүй бол <a href="tel:+97680803125">+976 8080 3125</a> дугаараар залгаарай.</p><button class="go" id="okc" style="background:none;color:var(--olive-d);border:1.5px solid var(--olive)">Хаах</button></div>`;
     $("#okc").onclick=hide;$("#okc").focus();
